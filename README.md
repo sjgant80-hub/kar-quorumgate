@@ -2,6 +2,8 @@
 
 ### ▶ Live, self-explaining page: **https://sjgant80-hub.github.io/kar-quorumgate/**
 
+This repository is a cell of the [estate genome](https://sjgant80-hub.github.io/estate-genome/): its `seed.json` and `genome/` pass the four-trait birth check on every push.
+
 The link above is the product. Open it — it explains itself (what it is, how to use it, how it works, the blueprint, the buyer brochure, a live cost case, and the white paper), and it runs the real kernel in your browser with nothing sent anywhere.
 
 ---
@@ -21,9 +23,9 @@ import { tallyQuorum } from './kernel.mjs';
 tallyQuorum(
   [ {voter:'ada', weight:1, choice:'release'},
     {voter:'ben', weight:1, choice:'release'},
-    {voter:'ada', weight:1, choice:'release'} ], 2);
-// → { ok:true, met:false, total:1, winner:'release', tally:{release:1} }
-// the duplicate 'ada' is counted once, so the 2-of-N quorum is NOT met.
+    {voter:'ada', weight:1, choice:'release'} ], 3);
+// → { ok:true, met:false, total:2, winner:'release', tally:{release:2} }
+// the duplicate 'ada' is counted once, so the 3-of-N quorum is NOT met.
 ```
 
 > Why it matters: test a threshold's edges, not just its middle. It applies to every N-of-M check — a release sign-off, an access grant, a payment approval, a board vote.

@@ -1,0 +1,104 @@
+{
+  "genome": "1",
+  "name": "kar-quorumgate",
+  "kind": "repo",
+  "purpose": "Decides whether an action collected a real quorum: each distinct voter counted once at a valid weight, the weight behind each choice tallied, and the total checked against the threshold.",
+  "lane": {
+    "id": "quorum-tally",
+    "accepts": "a ballot: a list of votes {voter, weight, choice} and a non-negative threshold",
+    "refuses": "anything that is not a ballot it can count, such as a request to carry out the action a vote approved"
+  },
+  "interface": {
+    "in": "{\"entries\":[{\"voter\":\"<id>\",\"weight\":<n>,\"choice\":\"<option>\"}],\"threshold\":<n>} plus, to audit, a claimed outcome {\"met\":<bool>,\"winner\":\"<option>\"|null}",
+    "out": "{ok, met, total, winner, tally}, or {ok:false, why} for a ballot it cannot count"
+  },
+  "judge": {
+    "what": "a claimed outcome is right when QuorumGate's own tally, counting each distinct voter once, reaches the same met and the same winner",
+    "run": "node genome/judge.mjs",
+    "cases": {
+      "good": {
+        "entries": [
+          {
+            "voter": "ada",
+            "weight": 1,
+            "choice": "release"
+          },
+          {
+            "voter": "ben",
+            "weight": 1,
+            "choice": "release"
+          },
+          {
+            "voter": "cat",
+            "weight": 1,
+            "choice": "hold"
+          }
+        ],
+        "threshold": 2,
+        "met": true,
+        "winner": "release"
+      },
+      "bad": {
+        "entries": [
+          {
+            "voter": "ada",
+            "weight": 1,
+            "choice": "release"
+          },
+          {
+            "voter": "ben",
+            "weight": 1,
+            "choice": "release"
+          },
+          {
+            "voter": "ada",
+            "weight": 1,
+            "choice": "release"
+          }
+        ],
+        "threshold": 3,
+        "met": true,
+        "winner": "release"
+      }
+    }
+  },
+  "boundary": {
+    "run": "node genome/lane.mjs",
+    "inLane": {
+      "entries": [
+        {
+          "voter": "ada",
+          "weight": 1,
+          "choice": "release"
+        },
+        {
+          "voter": "ben",
+          "weight": 1,
+          "choice": "release"
+        },
+        {
+          "voter": "ada",
+          "weight": 1,
+          "choice": "release"
+        }
+      ],
+      "threshold": 3
+    },
+    "outOfLane": {
+      "request": "The vote passed, so release build 4.2 to production now"
+    },
+    "escalate": "kar"
+  },
+  "health": {
+    "run": "node genome/health.mjs"
+  },
+  "tombstone": {
+    "apply": "node genome/tombstone.mjs apply",
+    "restore": "node genome/tombstone.mjs restore"
+  },
+  "provenance": {
+    "repo": "sjgant80-hub/kar-quorumgate",
+    "by": "Kar, for Simon Gant",
+    "born": "2026-11-21"
+  }
+}
